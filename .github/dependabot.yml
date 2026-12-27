@@ -1,0 +1,45 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .github/dependabot.yml (ALL-REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# WHAT: Dependabot automatically checks for dependency updates
+#       and opens pull requests proposing changes.
+#
+# WHY: Keep dependencies current without manually tracking releases.
+#      Updates may include security, compatibility, and reliability fixes.
+#
+# HOW: Review proposed changes, verify automated checks pass,
+#      and merge appropriate updates.
+#
+# OBS: This configuration manages GitHub Actions version updates.
+#      Python dependencies are maintained with uv.
+#      Security updates are managed separately in GitHub settings.
+#
+# SEE: https://docs.github.com/code-security/dependabot
+# ============================================================
+
+version: 2 # Dependabot configuration version
+
+updates:
+  - package-ecosystem: "github-actions"
+
+    # WHY: "/" tells Dependabot to inspect GitHub Actions workflows for this
+    # repository.
+    directory: "/"
+
+    schedule:
+      # WHY: Regular checks keep executable CI dependencies reasonably current
+      # without creating excessive maintenance noise.
+      interval: "weekly"
+
+    commit-message:
+      # WHY: Use a recognizable dependency prefix for filtering and history.
+      prefix: "(deps)"
+
+    cooldown:
+      # WHY: Align the dependency adoption delay with uv and prek.
+      default-days: 7

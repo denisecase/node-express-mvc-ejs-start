@@ -1,0 +1,170 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .github/workflows/sbom.yml (ALL-REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# REQ: Generate Software Bills of Materials (SBOMs), which
+#      inventory software components and dependencies.
+#
+# WHY: Support dependency visibility, supply-chain security,
+#      provenance, and reproducibility.
+#
+# Generate both common machine-readable formats:
+# - SPDX JSON: aligns with GitHub's native dependency-graph/SBOM ecosystem.
+# - CycloneDX JSON: widely used by vulnerability-management and
+#   software-supply-chain security tooling.
+#
+# OBS: SBOMs are workflow artifacts rather than committed files.
+# This avoids repository churn while preserving an SBOM for each
+# workflow execution.
+#
+# The SPDX SBOM is also submitted to GitHub's Dependency Graph so
+# GitHub can associate the detected dependencies with this repository.
+#
+# HOW: Find generated SBOMs and generator records in the
+#      workflow run's Artifacts section.
+#
+# OBS: SBOMs inventory components. Vulnerability detection and
+#      exploitability assessment are separate analyses.
+# ============================================================
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
+name: SBOM
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
+
+on:
+  push:
+    branches: [main] # WHY: Refresh SBOM metadata after changes reach main.
+  workflow_dispatch: # WHY: Allow manual generation from the Actions tab.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+# REQ: Dependency submission requires repository write permission.
+# WHY: The SPDX step submits its dependency snapshot to GitHub's
+# Dependency Graph. No secrets or broader repository permissions are needed.
+permissions:
+  contents: write
+
+concurrency:
+  group: sbom-${{ github.ref }}
+  cancel-in-progress: true
+  # WHY: Cancel a running action when new code is pushed to the same branch.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
+
+jobs:
+
+  # ============================================================
+  # === JOB: SBOM ===
+  # ============================================================
+
+  sbom:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ============================================================
+      # === STEPS: ASSEMBLE ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+        # WHY: Syft must inspect the checked-out repository and its
+        # dependency metadata to construct the SBOM.
+
+      # ============================================================
+      # === STEPS: BUILD SBOM ARTIFACTS ===
+      # ============================================================
+
+      - name: B1) Generate SPDX JSON SBOM
+        uses: step-security/sbom-action@eb16f44c4d6e93eb081c681c2be26df28c3ad79a # v0.24.3
+        with:
+          path: .
+          format: spdx-json
+          artifact-name: sbom.spdx.json
+          output-file: ${{ runner.temp }}/sbom.spdx.json
+          dependency-snapshot: true
+        # WHY: SPDX is GitHub's native SBOM export format.
+        # The generated file is uploaded as a workflow artifact.
+        # dependency-snapshot=true also submits the detected dependency
+        # inventory to GitHub's Dependency Graph.
+
+      - name: B2) Generate CycloneDX JSON SBOM
+        uses: step-security/sbom-action@eb16f44c4d6e93eb081c681c2be26df28c3ad79a # v0.24.3
+        with:
+          path: .
+          format: cyclonedx-json
+          artifact-name: sbom.cdx.json
+          output-file: ${{ runner.temp }}/sbom.cdx.json
+        # WHY: CycloneDX is commonly used by vulnerability-management,
+        # SBOM, VEX, and software-supply-chain security tooling.
+        # Keeping both formats provides interoperable examples without
+        # making either representation authoritative over the other.
+
+      - name: B3) Record the generator version for each SBOM
+        shell: bash
+        env:
+          SPDX_FILE: ${{ runner.temp }}/sbom.spdx.json
+          CDX_FILE: ${{ runner.temp }}/sbom.cdx.json
+          SPDX_RECORD: ${{ runner.temp }}/sbom.spdx.generator.json
+          CDX_RECORD: ${{ runner.temp }}/sbom.cdx.generator.json
+        run: |
+          set -euo pipefail
+          jq --arg document sbom.spdx.json \
+             --arg sha "$(sha256sum "$SPDX_FILE" | cut -d' ' -f1)" \
+             '{document: $document, format: .spdxVersion,
+               tool: [.creationInfo.creators[] | select(startswith("Tool:")) | ltrimstr("Tool: ")],
+               document_sha256: $sha}' "$SPDX_FILE" > "$SPDX_RECORD"
+          jq --arg document sbom.cdx.json \
+             --arg sha "$(sha256sum "$CDX_FILE" | cut -d' ' -f1)" \
+             '{document: $document, format: ("CycloneDX " + .specVersion),
+               tool: [(.metadata.tools | if type == "array" then . else (.components // []) end)[] | "\(.name)-\(.version)"],
+               document_sha256: $sha}' "$CDX_FILE" > "$CDX_RECORD"
+          {
+            echo "### SBOM generator"
+            echo "| Document | Format | Tool reported by the document |"
+            echo "|---|---|---|"
+            jq -r '"| \(.document) | \(.format) | \(.tool | join(", ")) |"' "$SPDX_RECORD" "$CDX_RECORD"
+          } >> "$GITHUB_STEP_SUMMARY"
+        # WHY: The version is not pinned, so each run records the Syft version
+        # that its own documents report, with the digest of the document.
+        # OBS: Files are written outside the workspace so that the second
+        # scan does not catalog the first output.
+
+      # ============================================================
+      # === STEPS: PUBLISH GENERATOR RECORDS ===
+      # ============================================================
+
+      - name: C1) Upload the SPDX generator record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom.spdx.generator.json
+          path: ${{ runner.temp }}/sbom.spdx.generator.json
+          if-no-files-found: warn
+
+      - name: C2) Upload the CycloneDX generator record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom.cdx.generator.json
+          path: ${{ runner.temp }}/sbom.cdx.generator.json
+          if-no-files-found: warn
+
+      - name: C3) Remove temporary files
+        if: always() # WHY: Remove temporary files even if generation or upload fails.
+        shell: bash
+        run: rm -f "$RUNNER_TEMP"/sbom.spdx.json "$RUNNER_TEMP"/sbom.cdx.json "$RUNNER_TEMP"/sbom.*.generator.json

@@ -1,76 +1,52 @@
 {
   "name": "node-express-mvc-ejs-start",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "author": "Denise Case",
-  "description": "Starter app using Node Express MVC EJS",
+  "description": "Starter app using Node.js, Express, MVC, EJS, SQLite, and MongoDB",
   "main": "app.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/denisecase/node-express-mvc-ejs-start"
   },
   "keywords": [
-    "Express.js",
-    "JavaScript",
-    "Node.js",
-    "app",
-    "EJS view engine",
-    "data",
-    "jQuery",
-    "MongoDB",
-    "Mongoose.js",
-    "MVC",
-    "REST",
-    "seed",
-    "web"
+    "node",
+    "express",
+    "javascript",
+    "mvc",
+    "ejs",
+    "sqlite",
+    "mongodb",
+    "mongoose",
+    "web",
+    "full-stack",
+    "starter"
   ],
   "license": "MIT",
   "engines": {
-    "node": "^12"
-  },
-  "dependencies": {
-    "@google-cloud/logging-winston": "latest",
-    "array-flatten": "latest",
-    "async": "latest",
-    "body-parser": "latest",
-    "chalk": "latest",
-    "consolidate": "latest",
-    "cookie-parser": "latest",
-    "dotenv": "latest",
-    "ejs": "latest",
-    "errorhandler": "latest",
-    "express": "latest",
-    "express-ejs-layouts": "latest",
-    "express-validator": "latest",
-    "helmet": "latest",
-    "lodash": "latest",
-    "lodash.find": "latest",
-    "md5": "latest",
-    "mongodb": "latest",
-    "mongoose": "latest",
-    "morgan": "latest",
-    "passport": "latest",
-    "pug": "latest",
-    "request": "latest",
-    "sequelize": "latest",
-    "serve-favicon": "latest",
-    "sort-package-json": "latest",
-    "sqlite3": "^5.1.7",
-    "winston": "latest"
-  },
-  "devDependencies": {
-    "cypress": "latest",
-    "eslint": "latest",
-    "eslint-config-standard": "latest",
-    "eslint-plugin-import": "latest",
-    "eslint-plugin-node": "latest",
-    "eslint-plugin-promise": "latest",
-    "eslint-plugin-standard": "latest",
-    "eslint-plugin-vue": "latest",
-    "nodemon": "latest"
+    "node": ">=24.15.0 <25"
   },
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js",
-    "cypress": "node scripts/cypress.js"
+    "dev": "node --watch app.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-ejs-layouts": "^2.5.1",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "passport": "^0.7.0",
+    "pug": "^3.0.4",
+    "serve-favicon": "^2.5.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }

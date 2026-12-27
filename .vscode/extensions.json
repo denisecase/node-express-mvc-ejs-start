@@ -1,0 +1,39 @@
+// ============================================================
+// SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+// SOURCE: https://github.com/pup-pack/templates
+// ============================================================
+// .vscode/extensions.json (ALL-REPOS)
+// ============================================================
+// Updated: 2026-12-23
+//
+// WHY: Recommend a consistent set of tools to everyone working on the project.
+// REQ: Recommended extensions SHOULD support Windows, macOS, and Linux.
+// REQ: Extensions required by settings.json SHOULD be recommended here.
+// OBS: Recommendations are optional; VS Code asks before installing any.
+// OBS: "unwantedRecommendations" lists extensions the project discourages.
+// CUSTOM: Start with this base and add project-specific tools as needed;
+//         mark the file name line with (ALL-REPOS-CUSTOM).
+// ============================================================
+{
+  "recommendations": [
+    // ============================================================
+    // === MARKDOWN AND DOCUMENTATION ===
+    // ============================================================
+    "DavidAnson.vscode-markdownlint", // Check Markdown using .markdownlint.jsonc rules
+    "bierner.markdown-mermaid", // Diagram rendering in markdown (flowcharts, etc.)
+    "bierner.markdown-preview-github-styles", // GitHub-style markdown preview
+    "denisecase.comment-section-outline", // Show "# === Section ===" banners in the Outline view
+    "esbenp.prettier-vscode", // Markdown formatting (see [markdown] in settings.json)
+    "yzhang.markdown-all-in-one", // Shortcuts, TOC, formatting for .md files
+    // ============================================================
+    // === DATA FILES AND CONFIGURATION ===
+    // ============================================================
+    "redhat.vscode-yaml", // YAML syntax, validation, formatting
+    "tamasfe.even-better-toml", // TOML syntax, validation
+    // ============================================================
+    // === PROJECT INFRASTRUCTURE ===
+    // ============================================================
+    "editorconfig.editorconfig", // Respects .editorconfig settings (indentation, line endings)
+    "github.vscode-github-actions" // Syntax highlighting for .github/workflows/*.yml
+  ]
+}

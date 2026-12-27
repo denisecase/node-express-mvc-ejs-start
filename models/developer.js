@@ -58,7 +58,7 @@ const DeveloperSchema = new mongoose.Schema({
   },
   country: {
     type: String,
-    minlength: 5,
+    minlength: 2,
     maxlength: 100,
     required: true,
     default: 'USA'

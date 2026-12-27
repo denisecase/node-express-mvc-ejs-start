@@ -1,0 +1,28 @@
+// ============================================================
+// SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+// SOURCE: https://github.com/pup-pack/templates
+// ============================================================
+// .markdownlint.jsonc (ALL-REPOS)
+// ============================================================
+// Updated: 2026-12-23
+//
+// WHAT: Settings for the VS Code markdownlint extension,
+//       which flags Markdown formatting problems while you edit.
+//
+// WHY: Consistent Markdown is easier to read and maintain.
+//      The rules below are turned off because they get in the way
+//      of normal documentation; all other rules stay on.
+//
+// OBS: Nothing to install or run; the extension reads this file.
+// ============================================================
+{
+  "MD013": false, // Allow long lines.
+  "MD024": false, // Allow repeated headings in different sections.
+  "MD025": false, // Allow multiple top-level headings.
+  "MD026": false, // Allow punctuation at the end of headings.
+  "MD033": false, // Allow inline HTML in Markdown.
+  "MD034": false, // Allow URLs without Markdown link syntax.
+  "MD041": false, // Allow content before the first heading.
+  "MD046": false, // Allow indented text inside !!! notes.
+  "MD060": false  // Allow different Markdown table formatting styles.
+}

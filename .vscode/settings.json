@@ -1,0 +1,39 @@
+// ============================================================
+// SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+// SOURCE: https://github.com/pup-pack/templates
+// ============================================================
+// .vscode/settings.json (ALL-REPOS)
+// ============================================================
+// Updated: 2026-12-23
+//
+// WHY: Share formatting tools without changing each person's environment.
+// REQ: Shared settings MUST NOT modify Python environments, terminals,
+//      execution commands, or other unrelated development behavior.
+// OBS: Files are not formatted automatically on save; format when needed.
+// OBS: External formatters should be recommended in extensions.json.
+//      VS Code's built-in JSON and JSONC formatters need no installation.
+// OBS: Language-specific formatter settings are listed alphabetically.
+// ============================================================
+{
+  // WHY: Avoid automatic file changes on save; format explicitly when intended.
+  "editor.formatOnSave": false,
+
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  }
+}

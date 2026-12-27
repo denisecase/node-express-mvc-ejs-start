@@ -1,0 +1,209 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .editorconfig (ALL-REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# REQ: All professional GitHub project repositories SHOULD include .editorconfig.
+# WHY: Establish a cross-editor baseline so diffs stay clean and formatting
+#      is consistent across editors and IDEs.
+# ALT: Repositories may omit this file when equivalent formatting standards
+#      are enforced through other established tools.
+# OBS: .editorconfig guides editors; .gitattributes guides Git. Keep both.
+# CUSTOM: Adjust shared formatting conventions only when project or
+#         organizational standards require different settings.
+# SEE: https://editorconfig.org/
+# ============================================================
+
+# WHY: Keep this project's formatting rules independent of parent directories.
+root = true
+
+
+# === Core defaults ===
+
+[*]
+# WHY: Normalize line endings and encoding across Windows, macOS, and Linux.
+charset = utf-8
+end_of_line = lf
+
+# WHY: Default to 2 spaces for configs and markup; language-specific overrides follow.
+indent_size = 2
+indent_style = space
+
+# WHY: Newline at EOF avoids noisy diffs and tool warnings.
+insert_final_newline = true
+
+# WHY: Remove accidental whitespace noise in diffs.
+trim_trailing_whitespace = true
+
+
+# === Named root and metadata files ===
+
+[CITATION.cff]
+# WHY: Citation tooling expects stable YAML formatting.
+indent_size = 2
+indent_style = space
+
+[CODEOWNERS]
+# WHY: CODEOWNERS is a structured text file; keep formatting simple and stable.
+indent_size = 2
+indent_style = space
+
+[LICENSE]
+# WHY: License text should remain plain, stable, and editor-neutral.
+indent_size = 2
+indent_style = space
+
+[NOTICE]
+# WHY: NOTICE text should remain plain, stable, and editor-neutral.
+indent_size = 2
+indent_style = space
+
+
+# === Build systems ===
+
+[Makefile]
+# WHY: Makefile recipe lines require real tab characters.
+indent_style = tab
+indent_size = tab
+
+[*.mk]
+# WHY: Makefile includes may contain recipes and should preserve real tabs.
+indent_style = tab
+indent_size = tab
+
+
+# === Markup and documentation ===
+
+[*.md]
+# WHY: Keep Markdown clean; use explicit <br> for hard line breaks.
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.qmd]
+# WHY: Quarto Markdown follows Markdown-style formatting.
+indent_size = 2
+indent_style = space
+
+[*.rst]
+# WHY: reStructuredText documentation benefits from stable 2-space indentation.
+indent_size = 2
+indent_style = space
+
+[*.{bib,cls,sty,tex,typ}]
+# WHY: LaTeX, BibTeX, and Typst source use a stable 2-space convention.
+indent_size = 2
+indent_style = space
+
+[*.{css,html,xml}]
+# WHY: Web and XML markup convention is 2 spaces.
+indent_size = 2
+indent_style = space
+
+
+# === Configuration and structured text ===
+
+[*.env]
+# WHY: Environment templates should remain simple line-oriented text.
+indent_size = 2
+indent_style = space
+
+[*.{cfg,ini}]
+# WHY: INI-style configuration convention is 2 spaces.
+indent_size = 2
+indent_style = space
+
+[*.{json,jsonc,jsonl,ndjson}]
+# WHY: JSON tooling typically expects 2 spaces.
+indent_size = 2
+indent_style = space
+
+[*.toml]
+# WHY: TOML often follows 4-space indentation in many projects.
+indent_size = 4
+indent_style = space
+
+[*.{yaml,yml}]
+# WHY: YAML convention is 2 spaces.
+indent_size = 2
+indent_style = space
+
+
+# === Programming languages and scripts ===
+
+[*.{bat,cmd}]
+# WHY: Windows batch scripts use CRLF line endings.
+end_of_line = crlf
+indent_size = 2
+indent_style = space
+
+[*.{bash,sh}]
+# WHY: Shell script convention is 2 spaces.
+indent_size = 2
+indent_style = space
+
+[*.{c,cpp,cs,go,h,hpp,java,rs}]
+# WHY: Many C-family and systems languages commonly use 4 spaces.
+indent_size = 4
+indent_style = space
+
+[*.jl]
+# WHY: Julia convention commonly uses 4 spaces.
+indent_size = 4
+indent_style = space
+
+[*.{cjs,js,jsx,mjs,ts,tsx}]
+# WHY: JavaScript and TypeScript ecosystems commonly use 2 spaces.
+indent_size = 2
+indent_style = space
+
+[*.mojo]
+# WHY: Mojo uses Python-like syntax and commonly follows 4-space indentation.
+indent_size = 4
+indent_style = space
+
+[*.ps1]
+# WHY: PowerShell convention is 4 spaces.
+indent_size = 4
+indent_style = space
+
+[*.{py,pyi}]
+# WHY: Python convention is 4 spaces.
+indent_size = 4
+indent_style = space
+
+[*.{r,R}]
+# WHY: R convention commonly uses 2 spaces.
+indent_size = 2
+indent_style = space
+
+[*.sql]
+# WHY: SQL formatting varies, but 2 spaces is a stable shared baseline.
+indent_size = 2
+indent_style = space
+
+
+# === Formal, math, and proof languages ===
+
+[*.lean]
+# WHY: Lean 4 convention is 2 spaces; matches Mathlib and stdlib style.
+indent_size = 2
+indent_style = space
+
+
+# === Notebooks ===
+
+[*.ipynb]
+# WHY: Jupyter notebooks are JSON documents; keep embedded formatting stable.
+indent_size = 2
+indent_style = space
+
+
+# === Text and tabular data ===
+
+[*.{csv,dat,psv,tsv,txt,ged}]
+# WHY: Text and tabular data should remain simple line-oriented text.
+indent_size = 2
+indent_style = space

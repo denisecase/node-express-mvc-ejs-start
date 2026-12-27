@@ -1,162 +1,131 @@
-# node-express-mvc-ejs-start Starter app
+# node-express-mvc-ejs-start
 
-[![Build Status](https://travis-ci.org/denisecase/node-express-mvc-ejs-start.svg?branch=master)](https://travis-ci.org/denisecase/node-express-mvc-ejs-start)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express)](https://expressjs.com/)
+[![EJS](https://img.shields.io/badge/EJS-templates-B4CA65?logo=ejs)](https://ejs.co/)
+[![SQLite](https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite)](https://sqlite.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-database-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![CI Node.js](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/ci-node.yml/badge.svg)](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/ci-node.yml)
+[![Check Links](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/links.yml/badge.svg)](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/links.yml)
 
-## Links
+A collaborative full-stack starter application by the Northwest web app developers.
 
-- [Demo on Heroku](https://node-express-mvc-ejs-start-h.herokuapp.com/)
-- [Demo on Google Cloud](https://node-express-mvc-ejs-start.appspot.com)
-- [Source](https://github.com/denisecase/node-express-mvc-ejs-start)
+Explore HTTP requests, the Model-View-Controller (MVC) pattern, server-side HTML rendering, JSON APIs, and database operations.
 
-## About
+## Technologies
 
-Use this starter app to initialize a full-stack app using:
-
-- Node.js platform
-- Express web framework
-- EJS templating engine (adding Pug)
-- MVC design pattern
-- Mongoose MongoDB object modeling
-- Lodash for JavaScript object iteration and manipulation
-- jQuery library for DOM manipulation
-- BootStrap Material Design framework for responsive design
-- Morgan HTTP request logger
-- Winston multi-level logger that transports to log files
-- SQLite database
-- <https://sqlitestudio.pl/>
-- Cypress.io testing 
-
-```PowerShell
-choco install sqlite -y
-choco install sqlitestudio -y
-refresh env
-npm install sqlite3
-
-npm install cypress --save-dev
-npx cypress open
-npm run cypress
-```
-
-My SQLitebrowser did not not start, so I switched to SQLite Studio. 
-
-To start SQLite Studio, hit Windows start key, type SQLite Studio and run as administrator.  
+- [Node.js](https://nodejs.org/) JavaScript runtime.
+- [Express](https://expressjs.com/) web framework.
+- [EJS](https://ejs.co/) server-side templates.
+- [SQLite](https://sqlite.org/) relational database via the native Node.js SQLite module.
+- [MongoDB](https://www.mongodb.com/) document database via [Mongoose](https://mongoosejs.com/) (optional).
+- [Helmet](https://helmetjs.github.io/) HTTP security headers.
+- [Morgan](https://www.npmjs.com/package/morgan) and [Winston](https://www.npmjs.com/package/winston) logging.
 
 ## Prerequisites
 
-Following must be downloaded, installed, and configured according to the product directions:
+- Node.js 24.15 or later in the Node.js 24 release line (includes npm).
+- Git.
+- A web browser and text editor.
 
-- Node.js (comes with npm)
-- Git version control system
-- VS Code light-weight, cross-platform code editor or other IDE
+No cloud account or separate database installation is required for the default SQLite example.
 
-## Recommended
+## Install Dependencies
 
-- If Windows, TortoiseGit
-- Add "Open PowerShell Here as Administrator" to context menu. Download and run file from <https://github.com/profcase/open-command-window-here-as-admin>.
+Open a terminal in the repository root.
 
-## Start a new MVC full-stack project
-
-1. Fork this repo into your own cloud account.
-2. Clone your repo down to your local machine.
-3. Copy .env.example to .env
-4. Update .env with your information.
-5. Open PowerShell in root folder and run `npm install` to install dependencies.
-6. Run `node app.js` to start the server.
-7. Open browser to the location displayed, e.g. <http://localhost:3004/>.
-
-## Production Environment
-
-1. Run MongoDB in the cloud - see <https://www.mongodb.com/cloud/atlas>
-
-## Review Code Organization
-
-- app.js - Starting point for the application. Defines the express server, requires routes and models. Loads everything and begins listening for events.
-- controllers/ - logic for handling client requests
-- data/ - seed data loaded each time the application starts
-- models/ - schema descriptions for custom data types
-- routes/ - route definitions for the API
-- utils/ - utilities
-- views/ - EJS - embedded JavaScript and HTML used to create dynamic pages
-
-## Resources
-
-- [Bootstrap Material Design CDN](https://mdbootstrap.com/md-bootstrap-cdn/)
-- [JavaScript Standard Style Validator](https://standardjs.com/demo.html)
-- [ESLint](https://eslint.org/)
-- [TravisCI](https://travis-ci.org/)
-- [Data Hosting with Atlas](https://www.mongodb.com/cloud/atlas)
-
-## Choose from 2 deployment options
-
-- [App Hosting with Heroku](https://www.heroku.com/)
-
-OR
-
-- [App Hosting with Google Cloud Platform](https://cloud.google.com/gcp)
-- [GCP Eduction Credits for Faculty](https://edu.google.com/programs/faculty/?modal_active=none)
-
-## Set up Heroku
-
-1. Signup for Heroku account.
-1. Install Heroku CLI.
-1. Create a new app with a unique name (this will appear in your app URI).
-1. Go to App / Settings / Config Vars and add an ATLAS_URI key with the value from your .env.
-1. Go to App / Settings / Heroku Git URL and copy the URL to clipboard to paste in following command.
-1. Create a git alias named heroku that points to this URL. Either use TortoiseGit / Settings / Remote to create heroku and set it to the URL - or open PowerShell as Admin in your root project folder and use just your Heroku app name in the command below:
-
-```PowerShell
-heroku login
-heroku git:remote -a yourHerokuAppName
+```shell
+npm ci
 ```
 
-## Deploy with Heroku
+## Start the Application
 
-After making changes, open PowerShell as Admin in your root project folder:
-
-```PowerShell
-heroku login
-git push heroku master
+```shell
+npm run dev
 ```
 
-## Deploy with Google Cloud Platform
+Open <http://127.0.0.1:3004/>.
 
-1. Choose a person to host your application code.
-1. Hoster should click on their Student Coupon Retrieval Link.
-1. Follow instructions to get an account.
-1. Install GCloud SDK
-1. Enable Cloud Build API and billing.
-1. Use the commands below to create a project - use your repo name.
-1. Then initialize an App Engine Application in the project - it will ask for a region. Choose one nearby with free option.
-1. package.json needs new dependency: @google-cloud/logging-winston
-1. package.json needs to set the node entry value to "^10"
-1. See app.yaml for suggested settings.
-1. After the app deploy command, you will get an error. Read the error and go to the URL provided to enable billing.
+The local SQLite database is initialized at `database/demo.sqlite`.
+Local changes persist across restarts.
 
-```PowerShell
-gcloud projects create node-express-mvc-ejs-start --set-as-default
-gcloud projects describe node-express-mvc-ejs-start
-gcloud app create --project=node-express-mvc-ejs-start
-gcloud app deploy
-gcloud app browse
+For custom local settings, copy `.env.example` to `.env`.
+Never commit `.env` or generated databases.
+
+## Explore HTTP Requests
+
+| Route                   | Response             |
+| ----------------------- | -------------------- |
+| `/`                     | Home page            |
+| `/developer`            | Developers as HTML   |
+| `/developer/findall`    | Developers as JSON   |
+| `/developer/findone/99` | Developer 99 as JSON |
+| `/developer/details/99` | Developer 99 as HTML |
+| `/customer`             | Customers            |
+| `/product`              | Products             |
+| `/order`                | Orders               |
+| `/orderlineitem`        | Order line items     |
+
+Each resource supports create, read, update, and delete (CRUD) operations in local development.
+
+## Optional MongoDB Example
+
+Use a local MongoDB server or a dedicated demonstration database on [MongoDB Atlas](https://www.mongodb.com/atlas).
+
+Set these values in `.env`:
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017
+DB_NAME=node_express_mvc_demo_v3
 ```
 
-When starting a new session, you'll have to log in again and then set the project.
+The application uses MongoDB instead of SQLite when `MONGODB_URI` is configured.
+The same controllers and views work with either database.
 
-```PowerShell
-gcloud config set project node-express-mvc-ejs-start
+Use a dedicated demonstration database containing only fictional data.
+Do not connect this application to a private or production database.
+
+## Code Organization
+
+| Path           | Purpose                                             |
+| -------------- | --------------------------------------------------- |
+| `app.js`       | Configure Express and start the server              |
+| `routes/`      | Delegate requests to resource controllers           |
+| `controllers/` | Handle HTTP requests and responses                  |
+| `models/`      | Resource field definitions and Mongoose schemas     |
+| `database/`    | SQLite and MongoDB database operations              |
+| `data/`        | Historical data and fictional demonstration records |
+| `views/`       | EJS templates                                       |
+| `public/`      | Static assets                                       |
+| `utils/`       | Validation and logging                              |
+| `test/`        | Automated application tests                         |
+
+## Validate
+
+```shell
+npm run lint
+npm test
+npm audit --audit-level=high
 ```
 
-You should get some results that include something like the following.
+Tests use in-memory SQLite and validate the Mongoose schemas without connecting to MongoDB.
 
-```PowerShell
-descriptor:      C:\44563\node-express-mvc-ejs-start\app.yaml
-source:          C:\44563\node-express-mvc-ejs-start
-target project:  node-express-mvc-ejs-start
-target url:      <https://node-express-mvc-ejs-start.appspot.com>
-```
+## Deploy to Render
 
-## See Also
+This application requires a Node.js web service; GitHub Pages cannot run the server.
 
-- [More App Examples](https://profcase.github.io/web-apps-list/)
-- [Add Cypress](https://www.freecodecamp.org/news/how-to-add-end-to-end-tests-to-your-project-with-cypress-a74437f6df6e/)
-- [SQLite CRUD](https://blog.pagesd.info/2019/10/08/crud-with-express-sqlite-10-steps/)
+See [CHANGELOG.md](CHANGELOG.md) for the Render configuration and release procedure.
+
+Public demonstrations run in read-only mode and use fictional records.
+The default production SQLite database is in memory and resets when the service restarts.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The original project and its contributions are preserved in Git history.
+The historical unfinished user-management example was contributed by Vikas Baswapuram.
+
+## License
+
+[MIT License](LICENSE).

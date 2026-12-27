@@ -1,0 +1,154 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .github/workflows/release-on-tag.yml (ALL-REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# WHAT: Publish GitHub Releases for significant version tags.
+#
+# WHY: Provide versioned snapshots for distribution, archival,
+#      reproducibility, and citation.
+#
+# HOW: Verify CI passes before creating and pushing a version tag.
+#
+# OBS: Git tags and GitHub Releases are distinct.
+#      PyPI repositories handle publication in release-pypi.yml.
+#      Repositories connected to Zenodo can receive archived DOIs.
+#
+# REQ: Enable Zenodo before the first release if archival is desired.
+# REQ: Never create or modify Git tags automatically.
+#
+# SEE: https://help.zenodo.org/docs/github/enable-repository/
+# SEE: https://help.zenodo.org/docs/github/describe-software/
+# ============================================================
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
+name: Release on Tag (MAJOR and MINOR only)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
+
+on:
+  push:
+    tags:
+      - "v*" # WHY: Step B1 validates the full version and determines eligibility.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+permissions:
+  contents: write # WHY: Step B3 needs permission to create a GitHub Release.
+
+concurrency:
+  group: release-on-tag-${{ github.ref }}
+  cancel-in-progress: false
+  # WHY: Prevent competing publication attempts for the same tag.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
+
+jobs:
+
+  # ============================================================
+  # === JOB: PUBLISH GITHUB RELEASE ===
+  # ============================================================
+
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # WHY: Limit the time spent waiting for GitHub API calls.
+
+    steps:
+
+      # ============================================================
+      # === STEPS: ASSEMBLE ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+        # WHY: Required so all subsequent steps can access repo files.
+
+      # ============================================================
+      # === STEPS: VALIDATE TAG AND PUBLISH RELEASE ===
+      # ============================================================
+
+      - name: B1) Classify release tag
+        id: classify
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid release tag: $TAG"
+            echo "Expected vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+
+          # WHY: Publish significant releases for archival and citation.
+          # Patch releases remain Git tags without GitHub Releases.
+          if [[ "${BASH_REMATCH[3]}" == "0" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Release tag $TAG: GitHub Release will be published."
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Patch tag $TAG: no GitHub Release."
+          fi
+
+      # WHY: PyPI repositories create their GitHub Release through
+      # release-pypi.yml. Avoid competing release workflows.
+      - name: B2) Check for existing release
+        id: existing
+        if: steps.classify.outputs.publish == 'true' && hashFiles('.github/workflows/release-pypi.yml') == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          # WHY: An API failure does not establish that a release is absent.
+          # Retry transient failures before allowing release creation.
+          for attempt in 1 2; do
+            if response=$(gh api "repos/$GH_REPO/releases/tags/$TAG" 2>&1); then
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+              echo "Release $TAG already exists."
+              exit 0
+            fi
+
+            if [[ "$response" == *"(HTTP 404)"* ]]; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+              echo "Release $TAG not found."
+              exit 0
+            fi
+
+            echo "::warning::GitHub Release lookup failed: $response"
+
+            if [[ "$attempt" == "1" ]]; then
+              sleep 30
+            fi
+          done
+
+          echo "::error::Unable to determine whether release $TAG exists."
+          exit 1
+
+      - name: B3) Publish GitHub Release
+        if: steps.classify.outputs.publish == 'true' && steps.existing.outputs.exists == 'false' && hashFiles('.github/workflows/release-pypi.yml') == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "${TAG#v}" \
+            --generate-notes

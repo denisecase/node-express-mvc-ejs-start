@@ -1,4 +1,4 @@
-/** 
+/**
 *  Customer controller
 *  Handles requests related to customers (see routes)
 *
@@ -14,92 +14,84 @@ const notfoundstring = 'customer not found'
 // RESPOND WITH JSON DATA  --------------------------------------------
 
 // GET all JSON
-api.get('/findall', (req, res) => {
+api.get('/findall', async (req, res) => {
   LOG.info(`Handling /findall ${req}`)
-  Model.find({}, (err, data) => {
-    if (err) { return res.end('Error finding all') }
-    res.json(data)
-  })
+  const data = await Model.find({}).exec()
+  return res.json(data)
 })
 
 // GET one JSON by ID
-api.get('/findone/:id', (req, res) => {
+api.get('/findone/:id', async (req, res) => {
   LOG.info(`Handling /findone ${req}`)
-  const id = parseInt(req.params.id)
-  Model.find({ _id: id }, (err, results) => {
-    if (err) { return res.end(`notfoundstring ${id}`) }
-    res.json(results[0])
-  })
+  const id = parseInt(req.params.id, 10)
+  const item = await Model.findById(id).exec()
+  if (!item) {
+    return res.status(404).json({ error: 'Record not found.' })
+  }
+  return res.json(item)
 })
 
 // RESPOND WITH VIEWS  --------------------------------------------
 
 // GET /
-api.get('/', (req, res) => {
+api.get('/', async (req, res) => {
   LOG.info(`Handling GET / ${req}`)
-  Model.find({}, (err, data) => {
-    if (err) { return res.end('Error') }
-    res.locals.customers = data
-    res.render('customer/index.ejs')
-  })
+  const data = await Model.find({}).exec()
+  res.locals.customers = data
+  return res.render('customer/index.ejs')
 })
 
 // GET create
-api.get('/create', (req, res) => {
+api.get('/create', async (req, res) => {
   LOG.info(`Handling GET /create ${req}`)
-  Model.find({}, (err, data) => {
-    if (err) { return res.end('error on create') }
-    res.locals.customers = data
-    res.locals.customer = new Model()
-    res.render('customer/create')
-  })
+  const data = await Model.find({}).exec()
+  res.locals.customers = data
+  res.locals.customer = new Model()
+  return res.render('customer/create')
 })
 
 // GET /delete/:id
-api.get('/delete/:id', (req, res) => {
+api.get('/delete/:id', async (req, res) => {
   LOG.info(`Handling GET /delete/:id ${req}`)
-  const id = parseInt(req.params.id)
-  Model.find({ _id: id }, (err, results) => {
-    if (err) { return res.end(notfoundstring) }
-    LOG.info(`RETURNING VIEW FOR ${JSON.stringify(results)}`)
-    res.locals.customer = results[0]
-    return res.render('customer/delete.ejs')
-  })
+  const id = parseInt(req.params.id, 10)
+  const item = await Model.findById(id).exec()
+  if (!item) { return res.status(404).send(notfoundstring) }
+  LOG.info(`RETURNING VIEW FOR ${JSON.stringify(item)}`)
+  res.locals.customer = item
+  return res.render('customer/delete.ejs')
 })
 
 // GET /details/:id
-api.get('/details/:id', (req, res) => {
+api.get('/details/:id', async (req, res) => {
   LOG.info(`Handling GET /details/:id ${req}`)
-  const id = parseInt(req.params.id)
-  Model.find({ _id: id }, (err, results) => {
-    if (err) { return res.end(notfoundstring) }
-    LOG.info(`RETURNING VIEW FOR ${JSON.stringify(results)}`)
-    res.locals.customer = results[0]
-    return res.render('customer/details.ejs')
-  })
+  const id = parseInt(req.params.id, 10)
+  const item = await Model.findById(id).exec()
+  if (!item) { return res.status(404).send(notfoundstring) }
+  LOG.info(`RETURNING VIEW FOR ${JSON.stringify(item)}`)
+  res.locals.customer = item
+  return res.render('customer/details.ejs')
 })
 
 // GET one
-api.get('/edit/:id', (req, res) => {
+api.get('/edit/:id', async (req, res) => {
   LOG.info(`Handling GET /edit/:id ${req}`)
-  const id = parseInt(req.params.id)
-  Model.find({ _id: id }, (err, results) => {
-    if (err) { return res.end(notfoundstring) }
-    LOG.info(`RETURNING VIEW FOR${JSON.stringify(results)}`)
-    res.locals.customer = results[0]
-    return res.render('customer/edit.ejs')
-  })
+  const id = parseInt(req.params.id, 10)
+  const item = await Model.findById(id).exec()
+  if (!item) { return res.status(404).send(notfoundstring) }
+  LOG.info(`RETURNING VIEW FOR ${JSON.stringify(item)}`)
+  res.locals.customer = item
+  return res.render('customer/edit.ejs')
 })
 
 // HANDLE EXECUTE DATA MODIFICATION REQUESTS --------------------------------------------
 
 // POST /save
-api.post('/save', (req, res) => {
+api.post('/save', async (req, res) => {
   LOG.info(`Handling POST ${req}`)
   LOG.debug(JSON.stringify(req.body))
   const item = new Model()
   LOG.info(`NEW ID ${req.body._id}`)
-  item._id = parseInt(req.body._id)
+  item._id = parseInt(req.body._id, 10)
   item.email = req.body.email
   item.given = req.body.given
   item.family = req.body.family
@@ -109,19 +101,24 @@ api.post('/save', (req, res) => {
   item.state = req.body.state
   item.zip = req.body.zip
   item.country = req.body.country
-  item.save((err) => {
-    if (err) { return res.end('ERROR: item could not be saved') }
-    LOG.info(`SAVING NEW item ${JSON.stringify(item)}`)
-    return res.redirect('/customer')
-  })
+  await item.save()
+  LOG.info(`SAVING NEW item ${JSON.stringify(item)}`)
+  return res.redirect('/customer')
 })
 
 // POST save with id
-api.post('/save/:id', (req, res) => {
+api.post('/save/:id', async (req, res) => {
   LOG.info(`Handling SAVE request ${req}`)
-  const id = parseInt(req.params.id)
+  const id = parseInt(req.params.id, 10)
   LOG.info(`Handling SAVING ID=${id}`)
-  Model.updateOne({ _id: id },
+
+  const original = await Model.findById(id).exec()
+  if (!original) { return res.status(404).send(notfoundstring) }
+
+  LOG.info(`ORIGINAL VALUES ${JSON.stringify(original)}`)
+  LOG.info(`UPDATED VALUES: ${JSON.stringify(req.body)}`)
+
+  const item = await Model.findByIdAndUpdate(id,
     { // use mongoose field update operator $set
       $set: {
         email: req.body.email,
@@ -135,25 +132,23 @@ api.post('/save/:id', (req, res) => {
         country: req.body.country
       }
     },
-    (err, item) => {
-      if (err) { return res.end(notfoundstring) }
-      LOG.info(`ORIGINAL VALUES ${JSON.stringify(item)}`)
-      LOG.info(`UPDATED VALUES: ${JSON.stringify(req.body)}`)
-      LOG.info(`SAVING UPDATED item ${JSON.stringify(item)}`)
-      return res.redirect('/customer')
-    })
+    { returnDocument: 'after', runValidators: true }
+  ).exec()
+
+  if (!item) { return res.status(404).send(notfoundstring) }
+  LOG.info(`SAVING UPDATED item ${JSON.stringify(item)}`)
+  return res.redirect('/customer')
 })
 
 // DELETE id (uses HTML5 form method POST)
-api.post('/delete/:id', (req, res) => {
+api.post('/delete/:id', async (req, res) => {
   LOG.info(`Handling DELETE request ${req}`)
-  const id = parseInt(req.params.id)
+  const id = parseInt(req.params.id, 10)
   LOG.info(`Handling REMOVING ID=${id}`)
-  Model.remove({ _id: id }).setOptions({ single: true }).exec((err, deleted) => {
-    if (err) { return res.end(notfoundstring) }
-    console.log(`Permanently deleted item ${JSON.stringify(deleted)}`)
-    return res.redirect('/customer')
-  })
+  const deleted = await Model.findByIdAndDelete(id).exec()
+  if (!deleted) { return res.status(404).send(notfoundstring) }
+  console.log(`Permanently deleted item ${JSON.stringify(deleted)}`)
+  return res.redirect('/customer')
 })
 
 module.exports = api

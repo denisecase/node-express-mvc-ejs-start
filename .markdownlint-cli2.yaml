@@ -1,0 +1,116 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .markdownlint-cli2.yaml (ALL-PY-SRC-PYPI REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# WHY: Check authored Markdown while ignoring generated output,
+# dependency directories, virtual environments, caches, and build artifacts.
+# REQ: Markdown lint should check source documentation, not generated docs,
+# dependency trees, coverage output, or runtime artifacts.
+# REQ: Stricter than .markdownlint.jsonc (beginner repos), never in conflict:
+# anything allowed there for a real reason is allowed here too.
+#
+# Run with:
+# npx markdownlint-cli2 --fix
+
+
+# ============================================================
+# === INPUT GLOBS ===
+# ============================================================
+
+globs:
+  - "**/*.md"
+
+# ============================================================
+# === IGNORES ===
+# ============================================================
+ignores:
+  # WHY: Virtual environments and dependency trees are not authored Markdown.
+  - ".venv/**"
+  - "**/.venv/**"
+  - "node_modules/**"
+  - "**/node_modules/**"
+
+  # WHY: Lean build output and downloaded packages are not authored Markdown.
+  - ".lake/**"
+  - "**/.lake/**"
+
+  # WHY: Build and distribution output is generated.
+  - "build/**"
+  - "**/build/**"
+  - "dist/**"
+  - "**/dist/**"
+  - "site/**"
+  - "**/site/**"
+
+  # WHY: Tool caches and coverage output are generated.
+  - ".mypy_cache/**"
+  - "**/.mypy_cache/**"
+  - ".nox/**"
+  - "**/.nox/**"
+  - ".pytest_cache/**"
+  - "**/.pytest_cache/**"
+  - ".pyright/**"
+  - "**/.pyright/**"
+  - ".ruff_cache/**"
+  - "**/.ruff_cache/**"
+  - ".tox/**"
+  - "**/.tox/**"
+  - ".uv-cache/**"
+  - "**/.uv-cache/**"
+  - "htmlcov/**"
+  - "**/htmlcov/**"
+
+  # WHY: Extensionless repository metadata files are not authored Markdown.
+  - "LICENSE"
+  - "NOTICE"
+  - "CODEOWNERS"
+  - ".github/CODEOWNERS"
+  - "**/CODEOWNERS"
+  - "**/.github/CODEOWNERS"
+
+# ============================================================
+# === CONFIG ===
+# ============================================================
+config:
+  default: true # WHY: Enable default Markdown rules as the project baseline.
+
+  # === Line length ===
+
+  MD013:
+    line_length: 100 # WHY: Keep authored prose readable in source and diffs.
+    headings: false # WHY: Long headings may be needed for clarity.
+    tables: false # WHY: Long table cells may be needed for readability.
+    code_blocks: false # WHY: Long code lines should not be wrapped by Markdown lint.
+
+  # === Document structure ===
+
+  MD024:
+    siblings_only: true # WHY: Allow repeated headings in different sections (e.g., CHANGELOG versions).
+  MD025: false # WHY: Allow multiple top-level headings in README/docs/index style files.
+
+  # === Inline HTML ===
+
+  MD033: false # WHY: Markdown allows raw HTML; docs may need embeds, details, video, images, and custom layout.
+
+  # === Code blocks ===
+
+  MD046: false # WHY: Zensical !!! notes indent their text, which looks like an indented code block.
+
+# ============================================================
+# === OVERRIDES (FILE-SPECIFIC)===
+# ============================================================
+
+overrides:
+  # WHY: GitHub templates are Markdown fragments, not standalone documents.
+  - filter:
+      - "**/PULL_REQUEST_TEMPLATE.md"
+      - "**/pull_request_template.md"
+      - "**/PULL_REQUEST_TEMPLATE/**/*.md"
+      - "**/ISSUE_TEMPLATE/**/*.md"
+    combine: merge
+    config:
+      MD041: false

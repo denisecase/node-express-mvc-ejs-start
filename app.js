@@ -1,195 +1,254 @@
-/**
- * @file app.js
- * The starting point of the application.
- * Express allows us to configure our app and use
- * dependency injection to add it to the http server.
- *
- * The server-side app starts and begins listening for events.
- *
- */
+// ============================================================
+// app.js
+// ============================================================
+//
+// Express MVC application demonstrating EJS and Pug templates,
+// JSON responses, and relational and document databases.
+//
+// REQ: Node.js 24.15 or newer in the Node 24 release line.
+// OBS: MongoDB requires a configured connection.
+// OBS: SQLite does not require a separate database server.
+//
+// How to Run:
+//   npm ci
+//   npm run dev
+//
+// Open http://127.0.0.1:3004/ in a browser.
+// ============================================================
 
-// Module dependencies
-const express = require('express')
-const expressLayouts = require('express-ejs-layouts')
-const favicon = require('serve-favicon')
-const path = require('path')
-const bodyParser = require('body-parser')
-const engines = require('consolidate')
-const errorHandler = require('errorhandler')
-const chalk = require('chalk')
-const dotenv = require('dotenv')
-const mongoose = require('mongoose')
-const passport = require('passport');
-const LOG = require('./utils/logger.js')
+// === Require Module Dependencies ===
 
-// create express app
-const app = express()
+const express = require("express");
+const expressLayouts = require("express-ejs-layouts");
+const favicon = require("serve-favicon");
+const path = require("node:path");
+const fs = require("node:fs");
+const { DatabaseSync } = require("node:sqlite");
+const mongoose = require("mongoose");
+const passport = require("passport");
+const LOG = require("./utils/logger.js");
 
-// Load environment variables from .env file, where port, API keys, and passwords are configured.
-// dotenv.load is depricated in dotenv version>6.4.1
-// to check dotenv version in your machine use command "npm dotenv -version"
-// If your version is 6.4.1 or below use dotenv.load
-// If your version is greater than 6.4.1 use dotenv.config as shown below
-dotenv.config({ path: '.env' })
-LOG.info('Environment variables loaded into process.env.')
+// === Create Express App ===
 
-// log port (Heroku issue)
-const port = process.env.PORT || 3004
-LOG.info(`Running on ${port}`)
+const app = express();
+
+// === Load Environment Variables ===
+
+// Load environment variables from .env file, if present.
+const envPath = path.join(__dirname, ".env");
+
+if (fs.existsSync(envPath)) {
+  process.loadEnvFile(envPath);
+  LOG.info("Environment variables loaded into process.env.");
+}
+
+// Configure the server port.
+const port = Number(process.env.PORT || 3004);
+LOG.info(`Running on ${port}`);
 
 // Are we in production or development?
-const isProduction = process.env.NODE_ENV === 'production'
-LOG.info(`Environment isProduction = ${isProduction}`)
+const isProduction = process.env.NODE_ENV === "production";
+LOG.info(`Environment isProduction = ${isProduction}`);
 
-// Connect to NoSQL datastore........................
+// === Connect to NoSQL Datastore ===
 
-// choose the connection
-const dbURI = isProduction ? encodeURI(process.env.ATLAS_URI) : encodeURI(process.env.LOCAL_MONGODB_URI)
-LOG.info('MongoDB URL = ' + dbURI)
+const dbURI =
+  process.env.MONGODB_URI ||
+  (isProduction ? process.env.ATLAS_URI : process.env.LOCAL_MONGODB_URI);
 
-// get dbName
-const DB_NAME = process.env.DB_NAME
+const DB_NAME = process.env.DB_NAME;
+const connection = mongoose.connection;
+let mongoReady = false;
 
-// set connection options
-const connectionOptions = {
-  dbName: DB_NAME,
-  useNewUrlParser: true,
-  useCreateIndex: true,
-  useUnifiedTopology: true
-}
+// Reusable function to seed a collection of documents.
+async function seed(collectionName) {
+  const collection = connection.db.collection(collectionName);
 
-// use mongoose to connect & create a default connection
-mongoose.connect(dbURI, connectionOptions, (err, client) => {
-  if (err) { LOG.error('Error in MongoDB connection : ' + JSON.stringify(err, undefined, 2)) }
-  LOG.info('MongoDB connection succeeded.')
-})
-
-// Get the default connection
-const connection = mongoose.connection
-
-// Resusable function to seed a collection of documents
-function seed(collectionName) {
-  LOG.info(`Seeding collection = ${collectionName}`)
-  connection.db.collection(collectionName, (err, c) => {
-    if (err) { LOG.error('Error adding collection.') }
-    c.countDocuments((err, count) => {
-      if (err) { LOG.error('Error counting documents in collection.') }
-      if (count === 0) { c.insertMany(require('./data/' + collectionName + '.json')) }
-    })
-    c.find({}).toArray((err, data) => {
-      if (err) { LOG.error('Error adding data to collection.') }
-      LOG.info(data)
-    })
-  })
-}
-
-// Mongoose connections emit events
-connection.once('open', function () {
-  LOG.info('MongoDB event open')
-  LOG.info(`MongoDB connected ${dbURI}\n`)
-
-  seed('developers')
-  seed('customers')
-  seed('products')
-  seed('orders')
-  seed('orderlineitems')
-
-  connection.on('connected', function () {
-    LOG.info('MongoDB event connected')
-  })
-  connection.on('disconnected', function () {
-    LOG.warn('MongoDB event disconnected')
-  })
-  connection.on('reconnected', function () {
-    LOG.info('MongoDB event reconnected')
-  })
-  connection.on('error', function (err) {
-    LOG.error('%s MongoDB error: %s', chalk.red('✗'), err)
-    process.exit(1)
-  })
-})
-
-// add a relational datastore........................
-
-const md5 = require('md5'); // hashes passwords 
-const sqlite3 = require('sqlite3').verbose();
-const dbfile = 'db.sqlite';
-const dbpath = path.join(__dirname, 'database', dbfile);
-
-// create Database object representing the connection to the SQLite database
-const sqldb = new sqlite3.Database(dbpath, err => {
-  if (err) {
-    return console.error(err.message);
+  if ((await collection.countDocuments()) === 0) {
+    await collection.insertMany(require("./data/" + collectionName + ".json"));
+    LOG.info(`Seeded collection: ${collectionName}`);
   }
-  console.log(`Successful connection to the SQLite database ${dbpath}.`);
+}
 
-  // seed relational data
-  sqldb.run('CREATE TABLE IF NOT EXISTS user (email text,password text,userId INTEGER PRIMARY KEY AUTOINCREMENT,userName text)');
-  
-  // Table just created, creating some rows
-  let sql = 'INSERT INTO user (email, password) VALUES (?,?)';
-  sqldb.run(sql, ["ravuluri@gmail.com", md5("ravi1432")]);
-  sqldb.run(sql, ["anusha12@gmail.com", md5("anus1233")]);
-  sqldb.run(sql, ["sandy@gmail.com", md5("sandy123")]);
-  sqldb.run(sql, ["devi@gmail.com", md5("devi4590")]);
-  sqldb.run(sql, ["tarun@gmail.com", md5("tarun231")]);
-  sqldb.run(sql, ["aswin@gmail.com", md5("aswin456")]);
-  sqldb.run(sql, ["raghu@gmail.com", md5("raghu2345")]);
-  sqldb.run(sql, ["eswar@gmail.com", md5("eswar546")]);
-  sqldb.run(sql, ["dcase@nwmissouri.edu", md5("dcase")]);
+// Mongoose connections emit events.
+connection.on("connected", () => LOG.info("MongoDB connected."));
+connection.on("disconnected", () => LOG.warn("MongoDB disconnected."));
+connection.on("reconnected", () => LOG.info("MongoDB reconnected."));
+connection.on("error", () => LOG.error("MongoDB connection error."));
 
+async function connectMongoDB() {
+  if (!dbURI) {
+    LOG.info(
+      "MongoDB not configured. Document database routes are unavailable.",
+    );
+    return;
+  }
+
+  try {
+    await mongoose.connect(dbURI, {
+      ...(DB_NAME ? { dbName: DB_NAME } : {}),
+      serverSelectionTimeoutMS: 5000,
+    });
+
+    // Seed existing demonstration data only during local development.
+    if (!isProduction) {
+      for (const name of [
+        "developers",
+        "customers",
+        "products",
+        "orders",
+        "orderlineitems",
+      ]) {
+        await seed(name);
+      }
+    }
+
+    mongoReady = true;
+  } catch (error) {
+    LOG.warn(
+      `MongoDB initialization failed (${error.name}, code ${error.code}).`,
+    );
+  }
+}
+
+// === Add a Relational Datastore ===
+
+const dbfile = "db.sqlite";
+const dbpath = path.join(__dirname, "database", dbfile);
+
+// Initialize the existing SQLite database without re-seeding passwords.
+function initializeSQLite() {
+  const sqldb = new DatabaseSync(isProduction ? ":memory:" : dbpath);
+
+  try {
+    sqldb.exec(
+      "CREATE TABLE IF NOT EXISTS user (email text,password text,userId INTEGER PRIMARY KEY AUTOINCREMENT,userName text)",
+    );
+    LOG.info("SQLite initialization succeeded.");
+  } finally {
+    sqldb.close();
+  }
+}
+
+// === Configure App Settings ===
+
+app.set("host", process.env.HOST || "127.0.0.1");
+
+// Set the root view folder.
+app.set("views", path.join(__dirname, "views"));
+
+// Specify the original view engine (EJS).
+app.set("view engine", "ejs");
+
+// Specify the additional view engine (Pug).
+app.engine("pug", require("pug").__express);
+
+// === Configure Middleware ===
+
+app.use(favicon(path.join(__dirname, "public", "images", "favicon.ico")));
+
+// Log HTTP requests without query parameters.
+app.use((req, res, next) => {
+  LOG.debug(`${req.method} ${req.path}`);
+  next();
 });
 
-// configure app.settings.............................
-app.set('host', process.env.HOST)
+// Specify various resources and apply them to our application.
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(
+  express.static(path.join(__dirname, "public"), { maxAge: 31557600000 }),
+);
+app.use(expressLayouts);
 
-// set the root view folder
-app.set('views', path.join(__dirname, 'views'))
+// === Configure Passport Authentication ===
 
-// specify original view engine (EJS)
-app.set('view engine', 'ejs')
-app.engine('ejs', engines.ejs)
+// Read Passport configuration.
+require("./config/passport");
 
-// specify additional view engine (Pug)
-app.set('view engine', 'pug')
-app.engine('pug', engines.pug)
-
-// configure middleware.....................................................
-app.use(favicon(path.join(__dirname, '/public/images/favicon.ico')))
-
-// log every call and pass it on for handling
-app.use((req, res, next) => {
-  LOG.debug(`${req.method} ${req.url}`)
-  next()
-})
-
-// specify various resources and apply them to our application
-app.use(bodyParser.json())
-app.use(bodyParser.urlencoded({ extended: false }))
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: 31557600000 }))
-app.use(expressLayouts)
-app.use(errorHandler()) // load error handler
-
-// read passport configuration 
-const passportConfig = require('./config/passport');
-
-// set up user authentication with passport
+// Initialize Passport.
 app.use(passport.initialize());
-app.use(passport.session());
 
-const routes = require('./routes/index.js')
-app.use('/', routes) // load routing to handle all requests
-LOG.info('Loaded routing.')
+// REQ: Configure session middleware and authentication before enabling.
+// app.use(passport.session());
 
-app.use((req, res) => { res.status(404).render('404.ejs') }) // handle page not found errors
+// === Configure MongoDB-Dependent Routes ===
 
-// call app.listen to start server
-const host = app.get('host')
-const env = isProduction ? 'production' : 'development'
+// Document database routes require an active MongoDB connection.
+app.use(
+  ["/developer", "/customer", "/product", "/order", "/orderlineitem"],
+  (req, res, next) => {
+    if (mongoReady && connection.readyState === 1) {
+      return next();
+    }
 
-app.listen(process.env.PORT || 8089, () => {
-  console.log(`\nApp running at http://${host}:${port}/ with ${env} data`)
-  console.log('Press CTRL-C to stop\n')
-})
+    const message = "MongoDB is not available.";
 
-module.exports = app
+    if (/^\/find(?:all|one)(?:\/|$)/.test(req.path)) {
+      return res.status(503).json({ error: message });
+    }
+
+    return res.status(503).render("error", {
+      status: 503,
+      message,
+    });
+  },
+);
+
+// === Configure Application Routes ===
+
+const routes = require("./routes/index.js");
+
+app.use("/", routes);
+LOG.info("Loaded routing.");
+
+// === Handle Unrecognized Routes ===
+
+app.use((req, res) => {
+  res.status(404).render("error", {
+    status: 404,
+    message: "Route not found.",
+  });
+});
+
+// === Handle Application Errors ===
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  LOG.error("Request failed.");
+
+  res.status(500).render("error", {
+    status: 500,
+    message: "An unexpected error occurred.",
+  });
+});
+
+// === Start the Server ===
+
+const host = app.get("host");
+const env = isProduction ? "production" : "development";
+
+async function start() {
+  await connectMongoDB();
+  initializeSQLite();
+
+  app.listen(port, host, () => {
+    console.log(`\nApp running at http://${host}:${port}/ with ${env} data`);
+    console.log("Press CTRL-C to stop\n");
+  });
+}
+
+// Start the application when running this file directly.
+if (require.main === module) {
+  start().catch((error) => {
+    LOG.error(`Startup failed (${error.name}).`);
+    process.exitCode = 1;
+  });
+}
+
+// === Export the Application ===
+
+module.exports = app;

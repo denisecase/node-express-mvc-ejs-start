@@ -1,0 +1,38 @@
+# ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .github/.yamllint.yml (ALL-REPOS)
+# ============================================================
+# Updated: 2026-12-23
+#
+# REQ: Repositories with YAML SHOULD validate their YAML files.
+# REQ: Linting rules SHOULD identify errors without introducing
+#      unnecessary style requirements.
+#
+# OBS: Some default style rules are relaxed to accommodate GitHub Actions,
+#      URLs, workflow expressions, and shared configuration files.
+# OBS: This file does not replace validation of GitHub Actions workflow
+#      semantics or tool-specific configuration requirements.
+#
+# SEE: https://yamllint.readthedocs.io/
+# ============================================================
+
+extends: default
+
+rules:
+  # WHY: Workflow expressions, URLs, commands, and generated values can
+  # legitimately exceed an arbitrary line-length limit.
+  line-length: disable
+
+  # WHY: Repository YAML files do not require an explicit YAML document marker.
+  document-start: disable
+
+  # WHY: Comment layout is documentation style rather than YAML correctness.
+  comments: disable
+
+  # WHY: GitHub Actions uses `on` as a mapping key. Under YAML 1.1 semantics,
+  # yamllint may otherwise treat that key as a truthy value.
+  # WHY: Keep truthy-value checking for actual values while excluding keys.
+  truthy:
+    check-keys: false
