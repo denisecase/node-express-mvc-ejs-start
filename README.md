@@ -19,8 +19,8 @@ Explore HTTP requests, the Model-View-Controller (MVC) pattern, server-side HTML
 - [EJS](https://ejs.co/) server-side templates.
 - [SQLite](https://sqlite.org/) relational database via the native Node.js SQLite module.
 - [MongoDB](https://www.mongodb.com/) document database via [Mongoose](https://mongoosejs.com/) (optional).
-- [Helmet](https://helmetjs.github.io/) HTTP security headers.
-- [Morgan](https://www.npmjs.com/package/morgan) and [Winston](https://www.npmjs.com/package/winston) logging.
+- [Pug](https://pugjs.org/) additional template engine.
+- [Winston](https://www.npmjs.com/package/winston) application logging.
 
 ## Prerequisites
 
@@ -28,7 +28,11 @@ Explore HTTP requests, the Model-View-Controller (MVC) pattern, server-side HTML
 - Git.
 - A web browser and text editor.
 
-No cloud account or separate database installation is required for the default SQLite example.
+No cloud account or separate database installation
+is required to start the application.
+
+MongoDB is required to explore the document database examples
+and CRUD operations.
 
 ## Install Dependencies
 
@@ -46,8 +50,12 @@ npm run dev
 
 Open <http://127.0.0.1:3004/>.
 
-The local SQLite database is initialized at `database/demo.sqlite`.
+The local SQLite database is initialized at `database/db.sqlite`.
 Local changes persist across restarts.
+
+The application starts with or without MongoDB.
+Without MongoDB, routes requiring the document database return
+HTTP status code 503 (Service Unavailable).
 
 For custom local settings, copy `.env.example` to `.env`.
 Never commit `.env` or generated databases.
@@ -66,7 +74,26 @@ Never commit `.env` or generated databases.
 | `/order`                | Orders               |
 | `/orderlineitem`        | Order line items     |
 
-Each resource supports create, read, update, and delete (CRUD) operations in local development.
+With MongoDB connected, each resource supports create, read, update,
+and delete (CRUD) operations in local development.
+
+The application demonstrates 50 HTTP endpoints across five resources.
+
+| Operation         | HTTP Method | Example Route           |
+| ----------------- | ----------- | ----------------------- |
+| Retrieve all JSON | GET         | `/developer/findall`    |
+| Retrieve one JSON | GET         | `/developer/findone/99` |
+| List records      | GET         | `/developer`            |
+| Show create form  | GET         | `/developer/create`     |
+| Show details      | GET         | `/developer/details/99` |
+| Show edit form    | GET         | `/developer/edit/99`    |
+| Confirm deletion  | GET         | `/developer/delete/99`  |
+| Create record     | POST        | `/developer/save`       |
+| Update record     | POST        | `/developer/save/99`    |
+| Delete record     | POST        | `/developer/delete/99`  |
+
+The same routing conventions apply to customers, products,
+orders, and order line items.
 
 ## Optional MongoDB Example
 
@@ -79,26 +106,47 @@ MONGODB_URI=mongodb://127.0.0.1:27017
 DB_NAME=node_express_mvc_demo_v3
 ```
 
-The application uses MongoDB instead of SQLite when `MONGODB_URI` is configured.
-The same controllers and views work with either database.
+For MongoDB Atlas, replace the local connection URI with the connection
+string provided by Atlas.
 
-Use a dedicated demonstration database containing only fictional data.
+SQLite and MongoDB demonstrate two different approaches to data storage.
+
+- SQLite demonstrates relational database initialization using SQL.
+- MongoDB demonstrates document storage, Mongoose schemas,
+  and CRUD operations through MVC controllers.
+
+During local development, the application automatically seeds empty
+MongoDB collections using the demonstration records in `data/`.
+
+| Collection     | Seed Records |
+| -------------- | -----------: |
+| developers     |            2 |
+| customers      |            4 |
+| products       |            4 |
+| orders         |           12 |
+| orderlineitems |           18 |
+| Total          |           40 |
+
+Use a dedicated demonstration database.
 Do not connect this application to a private or production database.
+
+See [CHANGELOG.md](CHANGELOG.md) for MongoDB Atlas configuration instructions.
 
 ## Code Organization
 
-| Path           | Purpose                                             |
-| -------------- | --------------------------------------------------- |
-| `app.js`       | Configure Express and start the server              |
-| `routes/`      | Delegate requests to resource controllers           |
-| `controllers/` | Handle HTTP requests and responses                  |
-| `models/`      | Resource field definitions and Mongoose schemas     |
-| `database/`    | SQLite and MongoDB database operations              |
-| `data/`        | Historical data and fictional demonstration records |
-| `views/`       | EJS templates                                       |
-| `public/`      | Static assets                                       |
-| `utils/`       | Validation and logging                              |
-| `test/`        | Automated application tests                         |
+| Path           | Purpose                                              |
+| -------------- | ---------------------------------------------------- |
+| `app.js`       | Configure Express and start the server               |
+| `routes/`      | Delegate requests to resource controllers            |
+| `controllers/` | Handle HTTP requests and responses                   |
+| `models/`      | Resource field definitions and Mongoose schemas      |
+| `database/`    | Local SQLite database files                          |
+| `data/`        | Original collaborative demonstration records         |
+| `scripts/`     | Database verification, repair, and integration tests |
+| `views/`       | EJS templates                                        |
+| `public/`      | Static assets                                        |
+| `utils/`       | Validation and logging                               |
+| `test/`        | Automated application tests                          |
 
 ## Validate
 
@@ -108,7 +156,42 @@ npm test
 npm audit --audit-level=high
 ```
 
-Tests use in-memory SQLite and validate the Mongoose schemas without connecting to MongoDB.
+The application tests run without a MongoDB connection.
+
+### Integration Testing with MongoDB
+
+Configure MongoDB and start the application without watch mode:
+
+```shell
+npm start
+```
+
+In a second terminal, run:
+
+```shell
+node --test scripts/check-endpoints.js
+node --env-file=.env scripts/seed-data.js check
+```
+
+Integration tests exercise all 50 MongoDB HTTP endpoints.
+They create, update, and delete temporary demonstration records.
+
+### Automated Test Coverage
+
+| Test Category             | Tests |
+| ------------------------- | ----: |
+| Application tests         |    18 |
+| MongoDB JSON endpoints    |    10 |
+| MongoDB EJS views         |    25 |
+| MongoDB create operations |     5 |
+| MongoDB update operations |     5 |
+| MongoDB delete operations |     5 |
+| Total                     |    68 |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for additional verification
+and database repair instructions.
+Tests use in-memory SQLite and validate the
+Mongoose schemas without connecting to MongoDB.
 
 ## Deploy to Render
 
@@ -116,15 +199,21 @@ This application requires a Node.js web service; GitHub Pages cannot run the ser
 
 See [CHANGELOG.md](CHANGELOG.md) for the Render configuration and release procedure.
 
-Public demonstrations run in read-only mode and use fictional records.
+For public demos, use a dedicated MongoDB database
+with read-only database credentials.
+
+The production SQLite database is initialized in memory.
+Local SQLite changes do not persist across service restarts.
 The default production SQLite database is in memory and resets when the service restarts.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The original project and its contributions are preserved in Git history.
-The historical unfinished user-management example was contributed by Vikas Baswapuram.
+This project represents the collaborative work of Northwest web app developers.
+
+The original project, contributor attribution, and development history
+are preserved in Git.
 
 ## License
 

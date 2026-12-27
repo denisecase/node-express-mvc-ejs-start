@@ -59,7 +59,6 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Replace obsolete and vulnerable dependencies.
 - Stop seeding hardcoded passwords during SQLite initialization.
 - Stop logging MongoDB connection credentials.
-- Configure security-related HTTP headers.
 - Improve request validation and error handling.
 
 ### Removed
@@ -280,9 +279,52 @@ Configure the following environment variables before deploying:
 
 Render supplies the `PORT` environment variable.
 
-Configure MongoDB settings directly in the Render environment.
-Use separate database credentials for the hosted demonstration.
+#### Connect Render to MongoDB Atlas
+
+1. Sign in at <https://cloud.mongodb.com/>.
+2. Open the project and select the cluster.
+3. Click "Connect" > "Drivers and Client Libraries".
+4. Select Node.js and copy the connection string.
+5. Replace the username and password placeholders with the database credentials.
+6. Sign in at <https://dashboard.render.com/>.
+7. Select the web service.
+8. In the sidebar, select "Manage" > "Environment".
+9. Click "Edit" and add the following environment variables:
+
+   | Key           | Value                             |
+   | ------------- | --------------------------------- |
+   | `MONGODB_URI` | Complete Atlas connection string  |
+   | `DB_NAME`     | `node_express_mvc_demo_v3`        |
+
+10. Click "Save, build, and deploy".
+11. Watch for `Status: Deploy succeeded|Live`
+
+If using an Atlas IP access list limited to specific addresses:
+
+1. In Render, select "Connect" > "Outbound".
+2. Copy the outbound IP ranges.
+3. In Atlas, select "Security" > "Database & Network Access".
+4. Select "IP Access List" and add the Render outbound IP ranges.
+
+For a public read-only demonstration, use a separate Atlas database
+user with the `read` role on the demonstration database.
+
 Never commit connection credentials to the GitHub repository.
+
+#### Verify the Hosted Application
+
+Open the hosted application and append each of the following routes
+to the Render URL:
+
+- `/developer`
+- `/developer/findall`
+- `/developer/findone/99`
+- `/customer`
+- `/product`
+- `/order`
+- `/orderlineitem`
+
+Verify that the application returns the expected HTML pages and JSON records.
 
 Do not add a payment method if using only free hosting.
 
