@@ -1,16 +1,18 @@
 # node-express-mvc-ejs-start
 
+[![Live App](https://img.shields.io/badge/Live_App-Render-46E3B7?logo=render&logoColor=black)](https://node-express-mvc-ejs-start.onrender.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-5-000000?logo=express)](https://expressjs.com/)
-[![EJS](https://img.shields.io/badge/EJS-templates-B4CA65?logo=ejs)](https://ejs.co/)
-[![SQLite](https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite)](https://sqlite.org/)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![EJS](https://img.shields.io/badge/EJS-templates-B4CA65?logo=ejs&logoColor=white)](https://ejs.co/)
+[![SQLite](https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-database-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![CI Node.js](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/ci-node.yml/badge.svg)](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/ci-node.yml)
 [![Check Links](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/links.yml/badge.svg)](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/links.yml)
+[![SBOM](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/sbom.yml/badge.svg)](https://github.com/denisecase/node-express-mvc-ejs-start/actions/workflows/sbom.yml)
 
 A collaborative full-stack starter application by the Northwest web app developers.
 
-Explore HTTP requests, the Model-View-Controller (MVC) pattern, server-side HTML rendering, JSON APIs, and database operations.
+Explore HTTP requests, the Model-View-Controller (MVC) pattern,
+server-side HTML rendering, JSON APIs, and database operations.
 
 ## Technologies
 
@@ -204,17 +206,33 @@ with read-only database credentials.
 
 The production SQLite database is initialized in memory.
 Local SQLite changes do not persist across service restarts.
-The default production SQLite database is in memory and resets when the service restarts.
+The default production SQLite database is in memory
+and resets when the service restarts.
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md)
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md)
 
 This project represents the collaborative work of Northwest web app developers.
 
 The original project, contributor attribution, and development history
 are preserved in Git.
 
+## Contributors
+
+- [Contributors](https://github.com/denisecase/node-express-mvc-ejs-start/graphs/contributors)
+
+## Deployed App
+
+[Deployed App](https://node-express-mvc-ejs-start.onrender.com/)
+
+The application is hosted on Render's free tier.
+Please allow time for the service to start after a period of inactivity.
+
 ## License
 
-[MIT License](LICENSE).
+[MIT](LICENSE)
