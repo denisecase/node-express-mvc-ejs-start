@@ -72,7 +72,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 | Verification               | Result        |
 | -------------------------- | ------------- |
-| Dependency vulnerabilities | 0             |
+| Open Dependabot alerts     | 166 → 0       |
+| npm audit vulnerabilities  | 0             |
 | Application tests          | 18/18 passed  |
 | MongoDB collection counts  | 5/5 matched   |
 | Seed records               | 40/40 present |
@@ -82,6 +83,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 | MongoDB update operations  | 5/5 passed    |
 | MongoDB delete operations  | 5/5 passed    |
 | MongoDB integration tests  | 50/50 passed  |
+| Total automated tests      | 68/68 passed  |
 
 ---
 
